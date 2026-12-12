@@ -187,3 +187,19 @@ test_that("a state resolved within a successor carries the summary of that resol
   expect_true(is.finite(r$overall_score))
   expect_equal(r$overall_score, round((r$match_score_country + r$match_score_state_province) / 2, 2))
 })
+
+test_that("entity_key is the identifier; a number made up at build time is not reported", {
+  r <- gnrs_test_resolve(dir, c("USSR", "Yugoslavia", "Territory of Hawaii", "Testland", "Mexico"),
+                         c("", "", "Arizona", "", ""))
+  expect_equal(r$entity_key, c("SUHH", "YUCS", "CSH4", "TST", "MX"))
+  # the USSR is in GeoNames; Yugoslavia and the Territory of Hawaii are not
+  expect_equal(r$country_id[1:2], c("8354411", ""))
+  expect_equal(r$geonameid[1:2], c("8354411", ""))
+  expect_equal(r$country_id[3], "")
+  # the state resolved within a successor keeps its GeoNames identifier
+  expect_equal(r$geonameid[3], r$state_province_id[3])
+  expect_true(nzchar(r$geonameid[3]))
+  # a current country without an ISO code takes its three-letter code as key
+  expect_equal(r$country_id[4], "90000001")
+  expect_false(any(grepl("^99", c(r$country_id, r$geonameid))))
+})

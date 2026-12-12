@@ -47,7 +47,13 @@
 #'   single non-negative number.
 #' @return A data.frame with the same columns as \code{GNRS()}, one row per
 #'   input row in input order.  With \code{history} other than "current",
-#'   further columns: \code{entity_key}, \code{is_historical},
+#'   further columns: \code{entity_key} (the identifier of the country
+#'   matched, and the one to store: the ISO 3166-1 code of a current country,
+#'   the ISO 3166-3 code or a key of this package's for a former one, the
+#'   three-letter GADM code for a territory that has no ISO code; it does not
+#'   change between versions of the package, whereas \code{country_id} and
+#'   \code{geonameid} are GeoNames identifiers and are empty for a former
+#'   country GeoNames does not list), \code{is_historical},
 #'   \code{entity_valid_from}, \code{entity_valid_to}, \code{successors} (the
 #'   current countries descending from a matched former country),
 #'   \code{subnational_resolved_in} and \code{subnational_status} (a state or
@@ -55,8 +61,8 @@
 #'   "unverifiable" if none contains it), and \code{date_check}.  Whatever
 #'   \code{history} is, four further columns report a state or county that is
 #'   an alternative or superseded division rather than one the service knows
-#'   (a Swedish landskap, a Watsonian vice-county, a Norwegian county from
-#'   before the 2020 reform): \code{alt_division} (its name),
+#'   (a Swedish landskap, a Watsonian vice-county, a Norwegian county
+#'   created by the reforms of 2018 and 2020): \code{alt_division} (its key),
 #'   \code{alt_division_system}, \code{alt_division_level} and
 #'   \code{alt_division_extent_known} (whether the GADM units it covers are
 #'   recorded, so that a coordinate could be checked against it); "" or NA
@@ -78,8 +84,10 @@
 #'   the service's copy, so a name may match locally that the service misses,
 #'   or vice versa; where the service would choose arbitrarily among equally
 #'   good matches, this function chooses the lowest identifier; and the
-#'   service caches earlier answers, which this function does not.  See the
-#'   vignette for the full list.
+#'   service caches earlier answers, which this function does not.  With the
+#'   default \code{history = "all"}, a former country resolves where the
+#'   service returns no match; use \code{history = "current"} for results
+#'   comparable with the service's.  See the vignette for the full list.
 #' @note The web service's own defaults apply: alternate names are used and the
 #'   fuzzy threshold is 0.5.
 #' @seealso \code{\link{GNRS_local_build}}, \code{\link{GNRS_local_status}},
@@ -95,6 +103,15 @@
 #' template$country <- c("United Stapes", "Mexico")
 #' template$state_province <- c("Arizona", "Sinalo")
 #' GNRS_local(template)
+#'
+#' # Former countries, accepted only for records made while they existed
+#' old <- GNRS_template(nrow = 2)
+#' old$country <- "USSR"
+#' old$date <- c("1985", "2005")
+#' GNRS_local(old, history = "at_date")
+#'
+#' # Today's divisions only, as the web service resolves
+#' GNRS_local(old, history = "current")
 #' }
 GNRS_local <- function(political_division_dataframe,
                        threshold = 0.5,

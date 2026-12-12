@@ -96,6 +96,14 @@ time of the build, the second the date of the GeoNames file.
 `GNRS_local_citations()` writes them into citations for you, optionally as
 BibTeX.
 
+Three small components are prepared the first time `GNRS_local()` needs
+them, without your asking: the alternative divisions and the former countries
+described below, both assembled from tables shipped with the package, and the
+CShapes historical boundaries the latter draws on.  Preparing the former
+countries needs the sf and countrycode packages, and CShapes either from the
+cshapes package or as a 60 MB download from its publisher; where that is not
+possible `GNRS_local()` says so and resolves current divisions only.
+
 Asking `GNRS_local()` for data you have not built does not quietly start a
 download.  It tells you what is missing and the call that would fix it; in an
 interactive session you can pass `build_missing = TRUE` and answer the prompt,
@@ -119,8 +127,9 @@ results[1:4, c("country", "state_province", "county_parish", "overall_score", "m
 ```
 
 The input is the same four-column data.frame `GNRS()` takes (see
-`GNRS_template()`), and the output has the same columns in the same order, so
-code that reads the result of one will read the other.  Two details differ:
+`GNRS_template()`), and the output begins with the same columns in the same
+order, so code that reads the result of one will read the other.  The columns
+that follow them are described in the next two sections.  Two details differ:
 the scores are numeric rather than the character strings the service returns,
 and an unmatched or unsubmitted value is an empty string, as the service
 returns it.
@@ -132,10 +141,165 @@ the same rows, so for a short list of names the service is quicker.  The local
 version pays off when the service is down, when there is no connection, and
 for long lists, which it takes in one go.
 
+## Former countries
+
+A specimen collected in 1975 and labelled "USSR" names a country that existed
+when the label was written.  The web service knows today's countries only and
+returns no match.  `GNRS_local()` knows some seventy-five former countries
+and territories as well, by their names, their alternate names and their
+former ISO 3166-3 codes, and by default resolves them:
+
+```{r}
+old <- GNRS_template(nrow = 4)
+old$country <- c("USSR", "Yugoslavia", "East Germany", "USSR")
+old$state_province <- c("", "", "", "Kamchatka")
+
+r <- GNRS_local(old)
+r[c("country", "entity_key", "is_historical", "entity_valid_from", "entity_valid_to")]
+```
+
+```
+                              country entity_key is_historical entity_valid_from entity_valid_to
+1 Union of Soviet Socialist Republics       SUHH          TRUE        1922-12-30      1991-12-25
+2                          Yugoslavia       YUCS          TRUE        1918-12-01      1992-04-26
+3          German Democratic Republic       DDDE          TRUE        1949-10-07      1990-10-02
+4 Union of Soviet Socialist Republics       SUHH          TRUE        1922-12-30      1991-12-25
+```
+
+A former country has no ISO or GADM codes, so those columns are empty for it.
+What it has instead is in the columns added after the service's:
+
+* `entity_key` identifies the country matched, and is the identifier to
+  store: the ISO 3166-1 code of a current country, the ISO 3166-3 code of a
+  former one where it has one and a key of this package's where it does not,
+  and the three-letter GADM code of a territory with no ISO code, such as
+  Northern Cyprus.  It does not change between versions of the package.
+  `country_id` and `geonameid` are GeoNames identifiers, as from the service;
+  the USSR has one, but most former countries are not in GeoNames, and for
+  those the two columns are empty.
+* `is_historical` flags a match to a former country, and
+  `entity_valid_from` and `entity_valid_to` give the dates it existed.
+* `successors` lists the present-day countries it became, following the
+  lineage to the present: `SI;HR;MK;BA;RS;ME;XK` for Yugoslavia, Kosovo
+  included by way of Serbia.
+* `subnational_resolved_in` and `subnational_status` report on a state or
+  county given under a former country.  It is looked up within the
+  successors: "Kamchatka" under "USSR" resolves to Russia's Kamchatka Krai
+  (which the service spells "Kamtchatski Kray"), with
+  `subnational_resolved_in` "RU" and `subnational_status` "resolved in
+  successor".  If no successor has it, the status is "unverifiable" and the
+  state is left unmatched.
+
+The `history` argument chooses how former countries are treated:
+
+* `"all"`, the default, as above.
+* `"current"` resolves today's divisions only, as the web service does, and
+  leaves out the columns above.  The four rows above then come back
+  with no match, except "East Germany", which is a fuzzy match to Germany,
+  the answer the service gives.  Use it when the results must be comparable
+  with the service's.
+* `"at_date"` accepts a former country only if it existed when the record
+  was made.  The date is read from an optional `date` column of the input,
+  holding years or ISO dates:
+
+```{r}
+dated <- GNRS_template(nrow = 4)
+dated$country <- c("USSR", "USSR", "Former USSR", "USSR")
+dated$date <- c("1985", "2005", "2005", "")
+
+GNRS_local(dated, history = "at_date")[c("country", "entity_key", "date_check")]
+```
+
+```
+                              country entity_key                                                                             date_check
+1 Union of Soviet Socialist Republics       SUHH                                                 historical entity valid at record date
+2                                                historical match outside its validity at the record date; current-only resolution used
+3 Union of Soviet Socialist Republics       SUHH        record dated after the entity ended, but named as former; historical match kept
+4 Union of Soviet Socialist Republics       SUHH                                                  no record date; historical match kept
+```
+
+A record of 2005 that says "USSR" is not accepted; one that says "Former
+USSR" is, since the label itself says the country is gone.  `tolerance_years`,
+one by default, allows for labels written a little after a country ended.
+
+The former countries come from a curated table shipped with the package
+(names and lineage from ISO 3166-3, Unicode CLDR and GeoNames) and from
+CShapes 2.0, a dataset of the boundaries of every state and dependency from
+1886 to 2019, which supplies the periods, the colonial-era territories and
+the successors of those the curation does not cover.  CShapes is licensed CC
+BY-NC-SA 4.0, so nothing derived from it ships with the package: it is read
+from the cshapes package or downloaded on your machine, and
+`GNRS_local_citations()` cites it.
+
+## Other systems of divisions
+
+Some records name a state or county that is real but belongs to a different
+system from the one the service knows.  More than half of the Swedish
+occurrence records that give a state give a traditional province (landskap),
+not a modern county (län), and nearly every British record that gives a
+county gives a Watsonian vice-county, written like "VC57 Derbyshire".  The
+service has no such divisions, and it matches the name to whichever current
+division looks most alike: submitted the province "Småland", it answers
+Värmland county, which is elsewhere.
+
+`GNRS_local()` recognises these names for what they are and does not force
+them onto a current division:
+
+```{r}
+alt <- GNRS_template(nrow = 4)
+alt$country <- c("Sweden", "Sweden", "United Kingdom", "Norway")
+alt$state_province <- c("Småland", "Norrbottens län", "", "Viken")
+alt$county_parish <- c("", "", "VC57 Derbyshire", "")
+
+a <- GNRS_local(alt)
+a[c("state_province", "match_status", "alt_division", "alt_division_system", "alt_division_extent_known")]
+```
+
+```
+  state_province  match_status    alt_division alt_division_system alt_division_extent_known
+1                partial match   SE-LS-Smaland         se-landskap                     FALSE
+2     Norrbotten    full match SE-LAN-SWE.10_1        se-lan-alias                      TRUE
+3                partial match           GB-VC      gb-vice-county                     FALSE
+4                partial match        NO-VIKEN            no-fylke                      TRUE
+```
+
+Four columns, present whatever `history` is, report such a division:
+`alt_division` (its key), `alt_division_system`, `alt_division_level` (state
+or county) and `alt_division_extent_known`.  Three kinds are covered:
+
+* **Parallel systems**: the 25 Swedish landskap, the 5 lappmarker, and the
+  vice-counties of Britain and Ireland.  The country resolves, the division
+  is reported in `alt_division`, and the state or county is left unmatched,
+  so the row is a partial match.
+* **Divisions newer than the reference**: the seven Norwegian counties
+  created by the reforms of 2018 and 2020, such as Vestland and Viken (the
+  latter dissolved again in 2024).  The service's reference, and GADM, still
+  have the counties they were merged from.  They are handled the same way,
+  and the GADM divisions each one covers are recorded, with the dates it
+  existed.
+* **Other names for a current division**: "Norrbottens län" is Norrbotten.
+  These resolve to the current division as any other name does.
+
+`alt_division_extent_known` says whether the GADM divisions the unit covers
+are recorded, which is what a check of a coordinate against it needs.  They
+are for the Norwegian counties, each a union of whole earlier counties,
+and not yet for the landskap and vice-counties, whose boundaries follow no
+modern division.
+
 ## How local results differ from the web service
 
 They usually agree, but not always, and the differences are worth
 understanding before you rely on either.
+
+### Former countries and other systems of divisions
+
+These are the two deliberate additions described above.  With the default
+`history = "all"` a former country resolves where the service returns no
+match, and a name that belongs to another system of divisions is reported as
+such where the service matches it to a current division.  Neither affects a
+row that names current divisions in the ordinary way, and
+`history = "current"` removes the first.  The agreement figures at the top of
+this document were measured on names of current divisions.
 
 ### The alternate names are newer
 

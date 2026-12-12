@@ -36,7 +36,18 @@ divisions added since, layer it on with `GNRS_local_build("gadm")`, or
 GADM's geometry with GeoNames' coordinates; see the
 vignette for what changes.
 
-`GNRS_local()` takes the same input as `GNRS()` and returns the same columns.
+`GNRS_local()` also resolves what the web service cannot.  Former countries
+("USSR", "Yugoslavia", "East Germany") are matched and flagged, with the dates
+they existed and the present-day countries they became; pass
+`history = "at_date"` with a `date` column to accept one only for records made
+while it existed, or `history = "current"` for today's divisions only, as the
+service does.  States and counties from another system of divisions, such as
+Swedish landskap, British vice-counties ("VC57 Derbyshire") and the Norwegian
+counties created in 2018 and 2020, are reported as such in `alt_division*` columns
+rather than matched to the nearest-looking current division.
+
+`GNRS_local()` takes the same input as `GNRS()` and returns the same columns,
+followed by those additions.
 It is a separate function rather than an option on `GNRS()` because the two do
 not always give the same answer: the alternate names are downloaded from
 GeoNames directly and are newer than the service's copy, and the service

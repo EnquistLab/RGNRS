@@ -42,6 +42,42 @@
   GNRS_local_build("gadm") and remove it with GNRS_local_remove(sources =
   "gadm"); it is not built by default.
 
+  "GNRS_local" also resolves former countries, which the web service does
+  not: "USSR", "Yugoslavia", "Czechoslovakia", "East Germany" and some
+  seventy other countries and territories that no longer exist, by their
+  names, alternate names and former ISO 3166-3 codes.  The new "history"
+  argument chooses the behaviour: "all" (the default) matches them and flags
+  the match; "current" resolves today's divisions only, as the web service
+  does; "at_date" accepts a former country only if it existed at the
+  record's date, read from an optional "date" column, give or take
+  "tolerance_years".  Results gain the columns "entity_key", "is_historical",
+  "entity_valid_from", "entity_valid_to", "successors" (the present-day
+  countries a former country became), "subnational_resolved_in",
+  "subnational_status" (a state or county given under a former country is
+  looked up within its successors) and "date_check".  This uses two further
+  components: "cshapes", the CShapes 2.0 historical state boundaries, read
+  from the 'cshapes' package if it is installed and otherwise downloaded
+  (about 60 MB; CC BY-NC-SA 4.0, so nothing derived from it ships with this
+  package), and "history", assembled from tables shipped with the package
+  and from CShapes.  Both are prepared on first use when the 'sf' and
+  'countrycode' packages are installed; without them "GNRS_local" says so
+  and resolves current divisions only.
+
+  "GNRS_local" recognises states and counties that belong to another system
+  of divisions than the one the service knows, instead of matching them to
+  whichever current division has the most similar name: the Swedish
+  landskap and lappmarker (the service resolves the province "Smaland" to
+  Varmland county), the Watsonian vice-counties of Britain and Ireland as
+  records write them ("VC57 Derbyshire"), and the Norwegian counties created
+  by the reforms of 2018 and 2020 ("Viken", "Vestland"), which are newer
+  than the service's reference.  Such a division
+  is reported in four new columns, "alt_division", "alt_division_system",
+  "alt_division_level" and "alt_division_extent_known", and the row is left
+  a partial match; a name that is merely another spelling of a current
+  division ("Norrbottens lan") resolves to it.  The "altdiv" component
+  behind this is built from tables shipped with the package, with no
+  download, on first use.
+
   The offline engine is new and should be treated as beta.  Measured against
   the web service it returns the same resolved political divisions for all
   21 rows of "gnrs_testfile" and for the large majority of a larger

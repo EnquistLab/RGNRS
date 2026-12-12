@@ -411,5 +411,22 @@ gnrs_resolve_history <- function(u, m, dates, bb_current, dir, threshold, histor
       out$date_check[replace] <- "historical match outside its validity at the record date; current-only resolution used"
     }
   }
+
+  # entity_key is the identifier to store (BM, 2026-12-12).  A current country
+  # the history tables do not hold, because it has no ISO code (Northern Cyprus,
+  # Kosovo as the service lists it, a GADM-only territory), takes its three-letter
+  # code from the service's country table.
+  no_key <- !is.na(out$country_id) & is.na(out$entity_key)
+  if (any(no_key)) {
+    co <- bb_current$country
+    out$entity_key[no_key] <- co$iso_alpha3[match(out$country_id[no_key], co$country_id)]
+  }
+  # A former country without a GeoNames id is numbered by its position among the
+  # entities at build time, which changes when the curation or CShapes does.  That
+  # number serves the resolver and is not reported: the identifier columns stay
+  # empty and entity_key identifies the country.
+  synthetic <- function(x) !is.na(x) & x > gnrs_history_synthetic_base()
+  out$geonameid[synthetic(out$geonameid)] <- NA
+  out$country_id[synthetic(out$country_id)] <- NA
   out
 }
