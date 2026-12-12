@@ -447,6 +447,19 @@ the 25 the withdrawn identifier is the one the web service records for that
 division, so for those names the service returns a polygon the division's
 own coordinates refute and the local build returns none.
 
+### With the Geocoordinate Validation Service's offline version
+
+`GVS_local()`, in the GVS package, checks a coordinate against the division
+a record names, and it locates the coordinate in the polygons of the current
+GADM release.  Build the `"gadm"` component before using the two together.
+The identifiers the service reports are those of GADM 3.6, and about 30
+percent of county identifiers differ in 4.1 (every municipality of Brazil,
+Mexico and Colombia among them), so `GVS_local()` does not compare the `gid_*`
+columns at all: it looks each division up by its GeoNames identifier in the
+reference tables this component writes.  Results from `GNRS()` and from
+`GNRS_local()` can then both be passed to it, and without the component it
+stops and says so rather than report those records as misplaced.
+
 It is not built by default because it changes what a result means: a `gid_2`
 is no longer the one the service would return, and a name can now resolve to a
 division the service does not have.  On the package's validation sets the

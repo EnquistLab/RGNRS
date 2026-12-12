@@ -334,3 +334,35 @@ gnrs_scope <- function(bb, what, parent = NA, index = FALSE) {
   bb$cache[[key]] <- scope
   scope
 }
+
+#' A copy of the backbone with the GeoNames alternate names set aside
+#'
+#' Internal.  Keeps the names the upstream build adds from the reference
+#' tables themselves (standard names, codes, GADM names) and drops the ones
+#' that came from GeoNames.  A GeoNames division's own name and ASCII name are
+#' typed as GeoNames names in the table; they are retained, since they are
+#' there whether or not the alternate names were downloaded.
+#' @keywords internal
+#' @noRd
+gnrs_without_alternate_names <- function(bb) {
+  keep_country <- !bb$country_names$original |
+    bb$country_names$name %in% bb$country$country
+  st <- bb$state
+  own_state <- paste(st$state_province_id, c(st$state_province, st$state_province_ascii), sep = "\r")
+  keep_state <- !bb$state_names$original |
+    paste(bb$state_names$id, bb$state_names$name, sep = "\r") %in% own_state
+  ct <- bb$county
+  own_county <- paste(ct$county_parish_id, c(ct$county_parish, ct$county_parish_ascii), sep = "\r")
+  keep_county <- !bb$county_names$original |
+    paste(bb$county_names$id, bb$county_names$name, sep = "\r") %in% own_county
+
+  bb$country_names <- bb$country_names[keep_country, , drop = FALSE]
+  bb$state_names <- bb$state_names[keep_state, , drop = FALSE]
+  bb$county_names <- bb$county_names[keep_county, , drop = FALSE]
+  bb$country_name_rows_by_id <- split(seq_len(nrow(bb$country_names)), bb$country_names$id)
+  bb$state_name_rows_by_country <- split(seq_len(nrow(bb$state_names)), bb$state_names$country_id)
+  bb$state_name_rows_by_id <- split(seq_len(nrow(bb$state_names)), bb$state_names$id)
+  bb$county_name_rows_by_state <- split(seq_len(nrow(bb$county_names)), bb$county_names$state_province_id)
+  bb$cache <- new.env(parent = emptyenv())
+  bb
+}
