@@ -1,7 +1,7 @@
 #'Standardize political division names
 #'
 #'GNRS returns standardized political division names (according to geonames.org).
-#' @param political_division_dataframe A properly formatted dataframe, see http://bien.nceas.ucsb.edu/bien/tools/gnrs/gnrs-api/
+#' @param political_division_dataframe A properly formatted dataframe, see \url{https://bien.nceas.ucsb.edu/bien/tools/gnrs/gnrs-api/}
 #' @param batches NULL or Numeric.  Optional number of batches to divide the request into for parallel processing.
 #' @param ... Additional parameters passed to internal functions
 #' @return Dataframe containing GNRS results.

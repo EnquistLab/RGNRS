@@ -143,7 +143,7 @@ for long lists, which it takes in one go.
 
 ## Former countries
 
-A specimen collected in 1975 and labelled "USSR" names a country that existed
+A specimen collected in 1975 and labeled "USSR" names a country that existed
 when the label was written.  The web service knows today's countries only and
 returns no match.  `GNRS_local()` knows some seventy-five former countries
 and territories as well, by their names, their alternate names and their
@@ -242,7 +242,7 @@ service has no such divisions, and it matches the name to whichever current
 division looks most alike: submitted the province "Småland", it answers
 Värmland county, which is elsewhere.
 
-`GNRS_local()` recognises these names for what they are and does not force
+`GNRS_local()` recognizes these names for what they are and does not force
 them onto a current division:
 
 ```{r}

@@ -46,7 +46,7 @@
   not: "USSR", "Yugoslavia", "Czechoslovakia", "East Germany" and some
   seventy other countries and territories that no longer exist, by their
   names, alternate names and former ISO 3166-3 codes.  The new "history"
-  argument chooses the behaviour: "all" (the default) matches them and flags
+  argument chooses the behavior: "all" (the default) matches them and flags
   the match; "current" resolves today's divisions only, as the web service
   does; "at_date" accepts a former country only if it existed at the
   record's date, read from an optional "date" column, give or take
@@ -63,7 +63,7 @@
   'countrycode' packages are installed; without them "GNRS_local" says so
   and resolves current divisions only.
 
-  "GNRS_local" recognises states and counties that belong to another system
+  "GNRS_local" recognizes states and counties that belong to another system
   of divisions than the one the service knows, instead of matching them to
   whichever current division has the most similar name: the Swedish
   landskap and lappmarker (the service resolves the province "Smaland" to

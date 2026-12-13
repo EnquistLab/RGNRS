@@ -209,3 +209,30 @@ test_that("the links are measured against the GeoPackage geometry", {
   expect_false(5285106 %in% d$geonameid)
   expect_equal(sort(unique(d$level)), c("county_parish", "state_province"))
 })
+
+test_that("a GADM table without the columns the linking reads is not taken for a built layer", {
+  dir <- gnrs_test_backbone()
+  expect_setequal(names(gnrs_test_gadm()), gnrs_gadm_columns())
+  # the layout the GVS package wrote to this shared path before 2026-12
+  g <- gnrs_test_gadm()
+  foreign <- data.frame(
+    level = g$level, gid = ifelse(g$level == 0L, g$gid_0, ifelse(g$level == 1L, g$gid_1, g$gid_2)),
+    name = g$name, gid_0 = g$gid_0, gid_1 = g$gid_1, gid_2 = g$gid_2, stringsAsFactors = FALSE
+  )
+  nanoparquet::write_parquet(foreign, gnrs_gadm_path(dir), compression = "gzip")
+  expect_false(gnrs_gadm_table_ok(gnrs_gadm_path(dir)))
+  expect_false(gnrs_is_built("gadm", dir))
+  # the reference is derived from the snapshot alone, instead of failing
+  expect_silent(gnrs_finalize_reference(dir, quiet = TRUE))
+  st <- as.data.frame(nanoparquet::read_parquet(gnrs_reference_path("state_province", dir)))
+  expect_equal(st$gid_1[st$state_province == "Arizona"], "USA.3_1")
+  s <- suppressMessages(GNRS_local_status(dir))
+  expect_false(s$built[s$source == "gadm"])
+
+  # the full layout is taken, with or without the later "cc" column
+  nanoparquet::write_parquet(g, gnrs_gadm_path(dir), compression = "gzip")
+  expect_true(gnrs_is_built("gadm", dir))
+  nanoparquet::write_parquet(g[setdiff(names(g), "cc")], gnrs_gadm_path(dir), compression = "gzip")
+  expect_true(gnrs_is_built("gadm", dir))
+  expect_false(gnrs_gadm_table_ok(file.path(dir, "no-such-file.parquet")))
+})

@@ -226,7 +226,9 @@ gnrs_is_built <- function(source, dir = gnrs_cache_dir()) {
     gnrs = all(file.exists(gnrs_snapshot_path(
       c("country", "state_province", "county_parish"), dir
     ))),
-    gadm = file.exists(gnrs_gadm_path(dir)),
+    # the GVS package shares this cache and has written a table of the same
+    # name with fewer columns: only one this package can use counts
+    gadm = gnrs_gadm_table_ok(gnrs_gadm_path(dir)),
     geonames = file.exists(gnrs_altnames_path(dir)),
     points = file.exists(gnrs_points_path(dir)),
     # every table the resolver reads, so an interrupted build is rebuilt

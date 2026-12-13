@@ -121,6 +121,42 @@ gnrs_gadm_path <- function(dir = gnrs_cache_dir()) {
   file.path(dir, "gadm-divisions.gz.parquet")
 }
 
+#' The columns of the GADM attribute table
+#'
+#' Internal.  \code{gadm-divisions.gz.parquet} is shared with the GVS package,
+#' which uses the same cache directory and writes the same file, so the layout
+#' is a contract between the two: \code{gvs_gadm_columns()} there must list the
+#' same columns.
+#' @keywords internal
+#' @noRd
+gnrs_gadm_columns <- function() {
+  c(
+    "level", "gid_0", "gid_1", "gid_2", "country", "name", "varname",
+    "nl_name", "type", "engtype", "hasc", "iso", "cc"
+  )
+}
+
+#' Is there a GADM attribute table this package can use?
+#'
+#' Internal.  TRUE when the file exists and has every column the linking
+#' reads.  A table without them, as versions of the GVS package before 2026-12
+#' wrote to the same path, is treated as not built, so that it is rebuilt
+#' rather than handed to \code{gnrs_apply_gadm()}, which fails on it.  Only the
+#' file's schema is read.
+#' @keywords internal
+#' @noRd
+gnrs_gadm_table_ok <- function(path) {
+  if (!file.exists(path)) {
+    return(FALSE)
+  }
+  columns <- tryCatch(
+    nanoparquet::read_parquet_schema(path)$name,
+    error = function(e) tryCatch(names(nanoparquet::read_parquet(path)), error = function(e) character(0))
+  )
+  # "cc" came later than the rest and is filled with NA where absent
+  all(setdiff(gnrs_gadm_columns(), "cc") %in% columns)
+}
+
 #' Delete the downloaded GADM archive once its attributes are stored
 #' @keywords internal
 #' @noRd
