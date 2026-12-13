@@ -10,6 +10,7 @@ safe_nrow <- function(x){
 
 
 test_that("example works", {
+  skip_if_not_installed("vcr")
   
   # skip_if_offline()
   # skip_on_cran()
@@ -25,6 +26,7 @@ test_that("example works", {
 
 
 test_that("inputing specific countries works", {
+  skip_if_not_installed("vcr")
   
   #skip_if_offline()
   #skip_on_cran()

@@ -32,6 +32,14 @@ stopifnot(length(chk$errors) == 0, length(chk$warnings) == 0)
 # The offline tests build a small synthetic reference in tempdir(), and the
 # history tests need the cshapes, countrycode and sf packages (all Suggests):
 # without them those tests skip, so check that they ran.
+
+# CRAN also checks with only the required packages installed. Everything in
+# Suggests must then be optional: tests that replay recorded API responses
+# skip without vcr, and the offline history tests skip without cshapes,
+# countrycode or sf. The R-hub "nosuggests" run in section 6 repeats this.
+chk0 <- devtools::check(document = FALSE, cran = TRUE,
+                        env_vars = c("_R_CHECK_DEPENDS_ONLY_" = "true"))
+stopifnot(length(chk0$errors) == 0, length(chk0$warnings) == 0)
 #
 # If the call dies instead of returning ("System command 'Rcmd.exe' failed", or
 # the session vanishing with no R-level error), look at what else is running

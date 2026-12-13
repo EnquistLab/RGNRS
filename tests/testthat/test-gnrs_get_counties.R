@@ -9,6 +9,7 @@ safe_nrow <- function(x){
 }
 
 test_that("example works", {
+  skip_if_not_installed("vcr")
   
   # skip_if_offline()
   # skip_on_cran()
@@ -31,6 +32,7 @@ test_that("example works", {
 
 
 test_that("default input returns data.frame", {
+  skip_if_not_installed("vcr")
   
   # skip_if_offline()
   # skip_on_cran()
@@ -45,6 +47,7 @@ test_that("default input returns data.frame", {
 })
 
 test_that("bad input returns error or NULL", {
+  skip_if_not_installed("vcr")
   
   vcr::use_cassette("bad_state_id",
                     {   bad_state_id <- GNRS_get_counties(1, url = url) })

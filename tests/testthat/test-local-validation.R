@@ -16,6 +16,7 @@ skip_without_reference <- function() {
 }
 
 test_that("the package test file resolves to the service's political divisions", {
+  skip_if_not_installed("vcr")
   skip_without_reference()
 
   vcr::use_cassette("local_validation_testfile", {
@@ -43,6 +44,7 @@ test_that("the package test file resolves to the service's political divisions",
 })
 
 test_that("the cross-level routes give the service's answers", {
+  skip_if_not_installed("vcr")
   skip_without_reference()
 
   submitted <- data.frame(

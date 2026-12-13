@@ -5,6 +5,7 @@ context("error-handling")
 
 
 test_that("server being down fails gracefully", {
+  skip_if_not_installed("vcr")
   
   #skip_if_offline()
   #skip_on_cran()
@@ -57,6 +58,7 @@ test_that("server being down fails gracefully", {
 
 
 test_that("bad input fails gracefully", {
+  skip_if_not_installed("vcr")
   
   vcr::use_cassette("missing_column",
                     { missing_column <- suppressMessages(GNRS(political_division_dataframe = gnrs_testfile[1,-2], url = url)) })

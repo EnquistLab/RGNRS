@@ -1,6 +1,7 @@
 context("gnrs_data_dictionary")
 
 test_that("example works", {
+  skip_if_not_installed("vcr")
   
   #skip_if_offline()
   #skip_on_cran()  

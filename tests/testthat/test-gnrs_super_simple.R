@@ -2,6 +2,7 @@ context("gnrs_super_simple")
 
 
 test_that("example works", {
+  skip_if_not_installed("vcr")
   
   #skip_if_offline()
   #skip_on_cran()
@@ -28,6 +29,7 @@ test_that("example works", {
 
 
 test_that("bad input returns no match", {
+  skip_if_not_installed("vcr")
   
   # skip_if_offline()
   # skip_on_cran()
@@ -46,6 +48,7 @@ test_that("bad input returns no match", {
 })
 
 test_that("Good input returns a match", {
+  skip_if_not_installed("vcr")
   
   # skip_if_offline()
   # skip_on_cran()
